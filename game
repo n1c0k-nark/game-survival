@@ -1,0 +1,293 @@
+import random
+import pygame
+
+pygame.init()
+
+WINDOW_WIDHT = 1000
+WINDOW_HEIGHT = 600
+
+class GameSprite(pygame.sprite.Sprite):
+    def __init__(self, start_x, start_y, image):
+        super().__init__()
+        self.image = image
+        self.rect = image.get_rect(topleft=(start_x, start_y))
+
+
+    def is_collide(self, other_rect):
+        return self.rect.colliderect(other_rect)
+
+class Camera:
+    def __init__(self, x_offset = 0, y_offset = 0):
+        self.x_offset = x.offset
+        self.y_offset = y.offset
+
+    def lock_at(self, sprite):
+        self.x_offset = sprite.rect.centerx - WINDOW_WIDHT // 2
+        self.y_offset = sprite.rect.centerx - WINDOW_HEIGHT // 2
+
+
+class Projectile(GameSprite):
+    def __init__(self, start_x, start_y, image, speed, damage, target):
+        super().__init__(start_x, start_y, image)
+
+        self.speed = speed
+        self.damage = damage
+        self.target = target
+
+
+    def move(self):
+        if self.target is None:
+            return
+
+        dx = self.target.rect.centerx - self.rect.centerx
+        dy = self.target.rect.centerx - self.rect.centerx
+
+        distance = (dx ** 2 + dy ** 2) ** 0.5
+
+        if distance == 0:
+            return
+
+        dx /= distance
+        dy /= distance
+
+        self.rect.x += dx * self.speed
+        self.rect.y += dy * self.speed
+
+
+class Player(GameSprite):
+    def __init__(self, start_x, start_y, image, speed, hp = 100, exp = 0):
+        super().__init__(start_x, start_y, image)
+        self.hp = hp
+        self.exp = exp
+        self.speed = speed
+
+        self.is_invulnerable = False
+        self.invul_time = 2000
+        self.last_hit_time = 0
+
+        self.attack_cooldown = 2000
+        self.last_attack_time = 0
+
+        self.projectiles = []
+
+
+    def take_damage(self, damage):
+        if self.is_invulnerable:
+            return
+
+        
+        now = pygame.time.get_ticks()
+
+        self.hp -= damage
+        self.is_invulnerable = True
+        self.last_hit_time = now
+
+
+    def attack(self, enemies_list, projectile_image):
+        now = pygame.time.get_ticks()
+
+        if now - self.last_attack_time < self.attack_cooldown:
+            return
+
+        target = self.find_close_enemies(enemies_list)
+
+        if target is None:
+            return
+
+        projectile = Projectile (
+            self.rect.centerx,
+            self.rect.centerx,
+            projectile_image,
+            10,
+            10,
+            target
+        )
+
+        self.projectiles.append(projectile)
+
+        self.last_attack_time = now
+
+    def find_close_enemies(self, enemies_list):
+        closest_enemy = None
+
+        closest_distance = 200
+
+        for enemy in enemies_list:
+            dx = enemy.rect.centerx - self.rect.centerx
+            dy = enemy.rect.centerx - self.rect.centerx
+
+            distance = (dx ** 2 + dy ** 2) ** 0.5
+
+            if distance < closest_distance:
+                closest_distance = distance
+                closest_enemy = enemy
+
+            return closest_enemy = enemy
+
+    def move(self):
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_w]
+            self.rect.y -= self.speed
+        if keys[pygame.K_s]
+            self.rect.y += self.speed
+        if keys[pygame.K_a]
+            self.rect.x -= self.speed
+        if keys[pygame.K_d]
+            self.rect.x += self.speed
+
+
+    def update(self):
+        if self.is_invulnerable:
+            self.image.set_alpha(100)
+            now = pygame.time.get_ticks()
+            if now - self.last_hit_time >=self.invul_time:
+                self.is_invulnerable = False
+
+        else:
+            self.image.set_alpha(255)
+
+
+class move(self, target_x, target_y):
+    if target_x > self.rect.centerx:
+        self.rect.x += self.speed
+    elif target_x < self.rect.centerx:
+        self.rect.x -= self.speed
+
+
+    if target_y > self.rect.centerx:
+        selfrect.y += self.speed
+    elif target_y < self.rect.centerx:
+        self.rect.y -= self.speed
+
+
+class HealthBar:
+    def __init__(self, x, y, width, height,
+                max_hp
+                border_color=(255, 255, 255)
+                fill_color=(0, 200, 0)
+                background_color=(60, 60, 60)):
+
+        self.x = x
+        self.y = y
+
+        self.width = width
+        self.height = height
+
+        self.max_hp = max_hp
+
+        self.border_color = border_color
+        self.fill_color = fill_color
+        self.background_color = background_color
+
+    def draw(self, screen, current_hp):
+
+        pygame.draw.rect(
+            screen,
+            self.background_color,
+            (self.x, self.y, self.width, self.height)
+        )
+
+
+        hp_percent = current_hp / self.max_hp
+
+
+        current_width = self.width * hp_percent
+
+
+        pygame.draw.rect(
+            screen,
+            self.fill_color,
+            (self.x, self.y, self.width, self.height),
+            2
+        )
+
+#ПОСЛЕДНИЙ РАЗ ПИСАЛИ КОД ТУТ!!!!
+
+class Window:
+    def __init__(self):
+        self.screen = pygame.display.set_mode((WINDOW_WIDHT, WINDOW_HEIGHT))
+
+
+    def draw_sprite(self, sprite, x_offset = 0, y_offset = 0):
+        self.screen.blit(
+            sprite.image,
+            (sprite.rect.x - x_offset, sprite.rect.y - y_offset)
+        )
+
+    def fill_background(self, color):
+        self.screen.fill(color)
+
+
+    def main():
+        window = Window()
+        clock = pygame.time.Clock()
+
+        player_image = pygame.transform.scale(pygame.image.load("enemy1.png"), (50, 50))
+        player = Player(WINDOW_WIDHT // 2 - 25, WINDOW_HEIGHT // 2 - 25, player_image, 5)
+
+        camera = Camera()
+
+        enemies_imeges = [
+            pygame.transform.scale(pygame.image.load("enemy1.png"), (25, 25))
+        ]
+
+        enemies = []
+        for i in range(5):
+            start_x = random.randint(-2000, 2000)
+            start_y = random.randint(-2000, 2000)
+            image = random.choice(enemies_imeges)
+            speed = random.randint(1, 3)
+            damage = random.randint(5, 10)
+
+            new_enemy = Enemy(start_x, start_y, image, speed, damage)
+            enemies.append(new_enemy)
+            
+        running = True
+        while running:
+            window.fill_background((30, 30, 30))
+            player.move()
+            player.update()
+            
+            camera.lock_at(player)
+            window.draw_sprite(player, camera.x_offset, camera.y_offset)
+
+
+            for enemy in enemies:
+                enemy.move(player.rect.centerx, player.rect.centery)
+                window.draw_sprite(enemy, camera.x_offset, camera.y_offset)
+
+                if enemy.is_collide(player.rect)
+                    player.take_damage(enemy.damage)
+
+            player.attack(enemies, projectile_image)
+            for projectile in player.projectiles:
+                projectile.move()
+
+                window.draw_sprite(
+                    projectile,
+                    camera.x.offset,
+                    camera.y.offset
+                )
+
+                for enemy in enemies:
+                    if projectile.rect.colliderect(enemy.rect):
+                        enemies.remove(enemy)
+
+                        if projectile in player.projectiles:
+                            player.projectiles.remove(projectile)
+
+                        break
+
+            for enemy in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+
+            pygame.display.flip()
+            clock.time(60)
+
+        pygame.quit()
+
+
+if __name__ == '__main__':
+    main()
